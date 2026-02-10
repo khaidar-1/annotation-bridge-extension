@@ -1,0 +1,74 @@
+name: Build Extension
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify extension versions match tag
+        run: |
+          TAG="${GITHUB_REF#refs/tags/v}"
+          CHROME_VER=$(node -e "console.log(JSON.parse(require('fs').readFileSync('manifest.json','utf-8')).version)")
+          FIREFOX_VER=$(node -e "console.log(JSON.parse(require('fs').readFileSync('manifest.firefox.json','utf-8')).version)")
+          echo "Tag: $TAG | Chrome: $CHROME_VER | Firefox: $FIREFOX_VER"
+          if [ "$CHROME_VER" != "$TAG" ] || [ "$FIREFOX_VER" != "$TAG" ]; then
+            echo "::error::Extension manifest version(s) do not match tag $TAG"
+            exit 1
+          fi
+
+      - name: Run extension tests
+        run: npm test
+
+      - name: Build Chrome zip
+        run: |
+          zip -r annotation-bridge-chrome-${{ github.ref_name }}.zip . \
+            -x "__tests__/*" "manifest.firefox.json" ".github/*" "scripts/*" \
+            "node_modules/*" "package.json" "package-lock.json" "vitest.config.js" \
+            ".gitignore" "README.md" "*.zip"
+
+      - name: Build Firefox zip
+        run: |
+          TMPDIR=$(mktemp -d)
+          cp *.js *.html *.png *.json "$TMPDIR/"
+          rm -f "$TMPDIR/manifest.json" "$TMPDIR/package.json" "$TMPDIR/package-lock.json" "$TMPDIR/vitest.config.js"
+          mv "$TMPDIR/manifest.firefox.json" "$TMPDIR/manifest.json"
+          cd "$TMPDIR"
+          zip -r "$GITHUB_WORKSPACE/annotation-bridge-firefox-${{ github.ref_name }}.zip" .
+
+      - name: Build source zip (for Firefox review)
+        run: |
+          zip -r annotation-bridge-source-${{ github.ref_name }}.zip \
+            *.js *.html *.png manifest.json manifest.firefox.json
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-packages
+          path: |
+            annotation-bridge-chrome-*.zip
+            annotation-bridge-firefox-*.zip
+            annotation-bridge-source-*.zip
+
+      - name: Attach to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            annotation-bridge-chrome-*.zip
+            annotation-bridge-firefox-*.zip
+            annotation-bridge-source-*.zip

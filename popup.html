@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      body {
+        width: 300px;
+        padding: 16px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-size: 14px;
+        color: #333;
+      }
+      h2 {
+        margin: 0 0 12px;
+        font-size: 16px;
+        color: #e67e22;
+      }
+      .status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #ccc;
+        flex-shrink: 0;
+      }
+      .dot.connected {
+        background: #27ae60;
+      }
+      .dot.disconnected {
+        background: #c0392b;
+      }
+      .info {
+        color: #888;
+        font-size: 12px;
+        line-height: 1.5;
+        margin: 8px 0;
+      }
+      .shortcut {
+        background: #f5f5f5;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-family: monospace;
+        font-size: 13px;
+      }
+      .port-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin: 12px 0 8px;
+      }
+      .port-row input {
+        width: 90px;
+        padding: 4px 6px;
+      }
+      .port-row button {
+        padding: 4px 8px;
+        font-size: 12px;
+      }
+      .section {
+        border-top: 1px solid #eee;
+        padding-top: 10px;
+        margin-top: 10px;
+      }
+      .queue-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .queue-status {
+        font-size: 13px;
+        color: #555;
+      }
+      .flush-btn {
+        padding: 4px 10px;
+        font-size: 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        background: #f9f9f9;
+        cursor: pointer;
+      }
+      .flush-btn:hover {
+        background: #eee;
+      }
+      .flush-btn:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .last-annotation {
+        margin-top: 8px;
+        padding: 8px;
+        background: #fafafa;
+        border-radius: 4px;
+        font-size: 12px;
+        line-height: 1.4;
+      }
+      .last-annotation .la-title {
+        color: #888;
+        margin-bottom: 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .last-annotation .la-text {
+        color: #333;
+        word-break: break-word;
+      }
+      .last-annotation .la-time {
+        color: #aaa;
+        font-size: 11px;
+        margin-top: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Annotation Bridge</h2>
+    <div class="status">
+      <div class="dot" id="statusDot"></div>
+      <span id="statusText">Checking...</span>
+    </div>
+    <div class="port-row">
+      <label for="portInput">Port</label>
+      <input id="portInput" type="number" min="1024" max="65535" />
+      <button id="savePort">Save</button>
+    </div>
+
+    <div class="section">
+      <div class="queue-row">
+        <span class="queue-status" id="queueStatus">Queue empty</span>
+        <button class="flush-btn" id="flushBtn" disabled>Flush Now</button>
+      </div>
+    </div>
+
+    <div id="lastAnnotationSection" class="last-annotation" style="display: none;">
+      <div class="la-title" id="laTitle"></div>
+      <div class="la-text" id="laText"></div>
+      <div class="la-time" id="laTime"></div>
+    </div>
+
+    <p class="info">
+      Select text on any page and press
+      <span class="shortcut">Alt+A</span>
+      or right-click → <em>Save to Annotation Bridge</em>.
+    </p>
+    <script src="popup.js"></script>
+  </body>
+</html>
